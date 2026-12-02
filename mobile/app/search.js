@@ -1,14 +1,17 @@
 ﻿import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
+import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import Screen from '../src/components/Screen';
 import AppCard from '../src/components/AppCard';
 import { Loading, Message } from '../src/components/StateView';
 import { apiMessage, recordEvent, searchByCode } from '../src/services/api';
 import { colors } from '../src/constants/theme';
+import { bannerAdUnitId } from '../src/ads/config';
+import { useAdConsent } from '../src/ads/ConsentProvider';
 
 export default function Search() {
+  const { adsReady } = useAdConsent();
   const params = useLocalSearchParams();
   const [code, setCode] = useState(params.code || '');
   const [app, setApp] = useState(null);
@@ -59,12 +62,11 @@ export default function Search() {
         </Pressable>
       </View>
       <View style={styles.banner}>
-        <BannerAd
-          unitId={TestIds.BANNER}
+        {adsReady && <BannerAd
+          unitId={bannerAdUnitId}
           size={BannerAdSize.BANNER}
-          requestOptions={{ requestNonPersonalizedAdsOnly: true }}
           onAdFailedToLoad={(adError) => console.warn('AdMob search banner failed to load:', adError)}
-        />
+        />}
       </View>
       {state === 'loading' && <Loading label="Finding your app…" />}
       {state === 'error' && <Message title="Search unavailable" message={error} onRetry={search} />}

@@ -6,7 +6,7 @@ const authenticate = require('../middleware/authenticate');
 const requireAdmin = require('../middleware/requireAdmin');
 const { validate } = require('../middleware/validateRequest');
 const posterUpload = require('../middleware/upload');
-const { appInput, appUpdate, listQuery, searchCode } = require('../schemas/appSchemas');
+const { adminListQuery, appInput, appUpdate, listQuery, searchCode } = require('../schemas/appSchemas');
 const { eventInput } = require('../schemas/eventSchemas');
 
 const router = express.Router();
@@ -20,7 +20,7 @@ router.post('/:id/events', eventLimiter, validate(eventInput, 'body'), analytics
 
 const admin = express.Router();
 admin.use(authenticate, requireAdmin());
-admin.get('/apps', appController.listAdminApps);
+admin.get('/apps', validate(adminListQuery, 'query'), appController.listAdminApps);
 admin.get('/apps/:id', appController.getAdminApp);
 admin.post('/apps', validate(appInput, 'body'), appController.createApp);
 admin.put('/apps/:id', validate(appUpdate, 'body'), appController.updateApp);

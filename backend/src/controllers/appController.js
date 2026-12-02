@@ -64,7 +64,7 @@ const getPublicApp = asyncHandler(async (request, response) => {
 });
 
 const listAdminApps = asyncHandler(async (request, response) => {
-  const { page = 1, limit = 50, search = "" } = request.query;
+  const { page, limit, search = "" } = request.query;
   const from = (page - 1) * limit;
   let query = appQuery()
     .select(adminAppFields, { count: "exact" })
@@ -73,12 +73,12 @@ const listAdminApps = asyncHandler(async (request, response) => {
     query = query.ilike("name", `%${search.replace(/[%_]/g, "\\$&")}%`);
   const { data, error, count } = await query.range(
     from,
-    from + Number(limit) - 1,
+    from + limit - 1,
   );
   if (error) throw error;
   response.json({
     data,
-    pagination: { page: Number(page), limit: Number(limit), total: count || 0 },
+    pagination: { page, limit, total: count || 0, pages: Math.ceil((count || 0) / limit) },
   });
 });
 

@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { appInput, searchCode } = require("../src/schemas/appSchemas");
+const { adminListQuery, appInput, searchCode } = require("../src/schemas/appSchemas");
+const { contentInput } = require("../src/schemas/contentSchemas");
 const { normalizeApp } = require("../src/utils/appNormalizer");
 
 const validApp = {
@@ -31,4 +32,37 @@ test("rejects unsupported outbound URLs", () => {
     }).success,
     false,
   );
+});
+
+test("bounds administrator app pagination", () => {
+  assert.deepEqual(adminListQuery.parse({}), { page: 1, limit: 20 });
+  assert.equal(adminListQuery.safeParse({ page: 1, limit: 51 }).success, false);
+});
+
+test("validates editorial job content and an optional deadline", () => {
+  const result = contentInput.safeParse({
+    content_type: "job",
+    title: "Test role",
+    slug: "test-role",
+    summary: "Test summary",
+    body: "Test description",
+    status: "draft",
+    featured: false,
+    details: { employer_name: "Test employer", location: "Test location", application_url: "https://jobs.example.test/apply" },
+  });
+  assert.equal(result.success, true);
+});
+
+test("rejects a non-Google Play URL for editorial reviews", () => {
+  const result = contentInput.safeParse({
+    content_type: "review",
+    title: "Test review",
+    slug: "test-review",
+    summary: "Test summary",
+    body: "Test review body",
+    status: "draft",
+    featured: false,
+    details: { app_name: "Test app", app_description: "Test description", google_play_url: "not a URL" },
+  });
+  assert.equal(result.success, false);
 });

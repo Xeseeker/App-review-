@@ -1,20 +1,19 @@
-import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import mobileAds from "react-native-google-mobile-ads";
+import { startInterstitialAds } from "../src/ads/interstitial";
+import { ConsentProvider, useAdConsent } from "../src/ads/ConsentProvider";
+import { useEffect } from "react";
 
 export default function Layout() {
+  return <ConsentProvider><AppNavigation /></ConsentProvider>;
+}
+
+function AppNavigation() {
+  const { adsReady } = useAdConsent();
   useEffect(() => {
-    mobileAds()
-      .initialize()
-      .then((status) => {
-        console.log("AdMob initialized successfully:", status);
-      })
-      .catch((error) => {
-        console.warn("AdMob initialization failed:", error);
-      });
-  }, []);
+    if (adsReady) startInterstitialAds().catch((error) => console.warn("AdMob interstitial setup failed:", error));
+  }, [adsReady]);
 
   return (
     <SafeAreaProvider>
@@ -31,6 +30,8 @@ export default function Layout() {
         <Stack.Screen name="categories" options={{ title: "Categories" }} />
         <Stack.Screen name="favorites" options={{ title: "Favorites" }} />
         <Stack.Screen name="settings" options={{ title: "Settings" }} />
+        <Stack.Screen name="content/index" options={{ title: "Appora Content" }} />
+        <Stack.Screen name="content/[id]" options={{ title: "Article" }} />
         <Stack.Screen
           name="app-details/[id]"
           options={{ title: "App details" }}

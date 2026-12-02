@@ -8,6 +8,7 @@ Appora is a code-based app discovery service: administrators publish official Go
 - `admin/` — React/Vite dashboard for approved Supabase administrators.
 - `mobile/` — Expo/React Native Android app.
 - `supabase/migrations/001_initial_schema.sql` — PostgreSQL schema, RLS, policies, seeds, and Storage configuration.
+- `supabase/migrations/002_content_management.sql` — protected editorial content CMS schema and public read policy.
 
 ## Prerequisites
 
@@ -64,6 +65,7 @@ Public endpoints:
 - `GET /api/apps?page=1&limit=20&category=1&sort=newest&search=word`
 - `GET /api/apps/:id`
 - `GET /api/categories`
+- `GET /api/content?type=job|review|tip` and `GET /api/content/:id` (published items only; active jobs by default; use `expired=true` for the clearly labeled expired-jobs archive)
 - `POST /api/apps/:id/events` body: `{ "event_type": "search" | "detail_view" | "play_store_click" }`
 
 Administrator endpoints require `Authorization: Bearer <Supabase access token>`:
@@ -73,6 +75,7 @@ Administrator endpoints require `Authorization: Bearer <Supabase access token>`:
 - `POST /api/admin/apps/:id/poster` multipart field `poster`
 - `GET /api/admin/dashboard`, `GET /api/admin/analytics`
 - `POST, PUT, DELETE /api/admin/categories`
+- `GET /api/admin/content`, `GET /api/admin/content/:id` (protected preview), `POST /api/admin/content`, `PUT /api/admin/content/:id`, `PATCH /api/admin/content/:id/status`, `DELETE /api/admin/content/:id`, and `POST /api/admin/content/:id/cover`
 
 ## Testing
 
@@ -88,4 +91,14 @@ The hosted Supabase workflows require configured credentials and a test administ
 
 Deploy `backend` to a Node-compatible HTTPS service and set all backend environment variables there. Deploy `admin` as the Vite build output with public-only `VITE_*` values. Update `ADMIN_ORIGIN`, the mobile API URL, and Supabase Auth redirect URLs to deployed origins. Create an Expo development build or production Android build after validating the API on a physical device.
 
-Google AdMob is intentionally not integrated yet: it requires a current Expo-compatible native development build, AdMob account configuration, test-unit IDs, consent review, and policy confirmation. Core discovery remains fully usable without ads.
+## AdMob and release readiness
+
+AdMob is integrated through `mobile/src/ads/identifiers.json`. Development and preview use Google's test app/unit IDs; production EAS is also pinned to test ads by default. Live ads require changing an explicit production-only EAS flag and the matching production build-profile gates. UMP consent is refreshed before ad initialization. Do not enable live ads until account identifiers, consent messages, policy disclosures, and Play readiness are confirmed.
+
+The production Android profile produces an AAB and requires a public HTTPS API URL, published HTTPS privacy-policy URL, and public support email. It targets Android API 36 and disables cleartext traffic. The profile is not ready to build until those owner-provided values exist. No EAS production build has been run.
+
+See `docs/PRIVACY_POLICY.md`, `docs/GOOGLE_PLAY_LISTING.md`, `docs/DEPLOYMENT_CHECKLIST.md`, and root `app-ads.txt` for release materials. The privacy policy, publisher line, website, contact, app icon, audience declaration, Play listing, and external account states must be reviewed/completed by the publisher before release.
+
+## Jobs, app reviews, and tech tips CMS
+
+The admin dashboard has protected Content Management pages for Online Jobs, App Reviews, and Tech Tips. It supports drafts, previews, publishing, archiving, unpublishing, cover uploads, and deletion. The public mobile API only returns published content; expired jobs are omitted. Apply `002_content_management.sql` once after the initial migration (or after reviewing the change for an existing database). No sample jobs or articles are seeded.

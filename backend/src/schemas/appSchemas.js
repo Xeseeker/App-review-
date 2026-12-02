@@ -26,6 +26,11 @@ const listQuery = z.object({
   search: z.string().trim().max(120).optional(),
   sort: z.enum(['newest', 'oldest', 'name']).default('newest')
 });
+const adminListQuery = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+  search: z.string().trim().max(120).optional(),
+});
 const categoryInput = z.object({ name: z.string().trim().min(1).max(80), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80), description: z.string().trim().max(500).nullable().optional() });
 
-module.exports = { appInput, appUpdate, categoryInput, listQuery, searchCode };
+module.exports = { adminListQuery, appInput, appUpdate, categoryInput, listQuery, searchCode };

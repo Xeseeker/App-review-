@@ -6,8 +6,11 @@ import { colors } from "../src/constants/theme";
 import { getRecentApps, getApps } from "../src/services/api";
 import { Loading, Message } from "../src/components/StateView";
 import { BannerAd, BannerAdSize } from "react-native-google-mobile-ads";
+import { bannerAdUnitId } from "../src/ads/config";
+import { useAdConsent } from "../src/ads/ConsentProvider";
 
 export default function Home() {
+  const { adsReady } = useAdConsent();
   const [searchQuery, setSearchQuery] = useState("");
   const [apps, setApps] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -58,6 +61,7 @@ export default function Home() {
             <Text style={styles.headerIcon}>⋮</Text>
           </View>
         </View>
+        <HomeSearchAndBanner searchQuery={searchQuery} setSearchQuery={setSearchQuery} adsReady={adsReady} />
         <Loading />
       </Screen>
     );
@@ -72,6 +76,7 @@ export default function Home() {
             <Text style={styles.headerIcon}>⋮</Text>
           </View>
         </View>
+        <HomeSearchAndBanner searchQuery={searchQuery} setSearchQuery={setSearchQuery} adsReady={adsReady} />
         <Message title="Unable to load apps" message={error} onRetry={loadApps} />
       </Screen>
     );
@@ -104,14 +109,13 @@ export default function Home() {
           </View>
 
           <View style={styles.bannerContainer}>
-            <BannerAd
-              unitId="ca-app-pub-8191645449743067/1252408774"
+            {adsReady && <BannerAd
+              unitId={bannerAdUnitId}
               size={BannerAdSize.BANNER}
-              requestOptions={{ requestNonPersonalizedAdsOnly: true }}
               onAdFailedToLoad={(adError) => {
                 console.warn("AdMob banner failed to load:", adError);
               }}
-            />
+            />}
           </View>
 
           <Text style={styles.sectionTitle}>Recent</Text>
@@ -167,6 +171,42 @@ export default function Home() {
         </View>
       </ScrollView>
     </Screen>
+  );
+}
+
+function HomeSearchAndBanner({ searchQuery, setSearchQuery, adsReady }) {
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      router.push(`/search?code=${searchQuery.trim()}`);
+    }
+  };
+
+  return (
+    <>
+      <View style={styles.searchContainer}>
+        <View style={styles.searchBar}>
+          <Text style={styles.searchIcon}>ðŸ”</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search apps..."
+            placeholderTextColor={colors.muted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onSubmitEditing={handleSearch}
+            returnKeyType="search"
+          />
+        </View>
+      </View>
+      <View style={styles.bannerContainer}>
+        {adsReady && <BannerAd
+          unitId={bannerAdUnitId}
+          size={BannerAdSize.BANNER}
+          onAdFailedToLoad={(adError) => {
+            console.warn("AdMob banner failed to load:", adError);
+          }}
+        />}
+      </View>
+    </>
   );
 }
 

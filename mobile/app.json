@@ -6,6 +6,7 @@
     "scheme": "appora",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "platforms": ["android"],
     "android": {
       "package": "com.xeseeker.appora"
     },
