@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { colors } from "../constants/theme";
 import { isFavorite, toggleFavorite } from "../services/favorites";
 
-export default function AppCard({ app, compact = false }) {
+export default function AppCard({ app, compact = false, onOpen }) {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function AppCard({ app, compact = false }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Open ${app.name}`}
-      onPress={() => router.push(`/app-details/${app.id}`)}
+      onPress={() => (onOpen ? onOpen() : router.push(`/app-details/${app.id}`))}
       style={({ pressed }) => [
         styles.card,
         compact && styles.compact,

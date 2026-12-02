@@ -1,7 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { colors } from "../constants/theme";
-import { navigateWithInterstitial } from "../ads/interstitial";
 
 const navItems = [
   { id: "recent", label: "Recent", icon: "◉", route: "/" },
@@ -36,11 +35,7 @@ export default function Screen({
                   accessibilityRole="button"
                   accessibilityLabel={item.label}
                   onPress={() => {
-                    if (isActive) {
-                      router.push(item.route);
-                      return;
-                    }
-                    navigateWithInterstitial(() => router.push(item.route));
+                    router.push(item.route);
                   }}
                   style={[styles.navItem, isActive && styles.navItemActive]}
                 >

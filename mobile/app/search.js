@@ -9,6 +9,7 @@ import { apiMessage, recordEvent, searchByCode } from '../src/services/api';
 import { colors } from '../src/constants/theme';
 import { bannerAdUnitId } from '../src/ads/config';
 import { useAdConsent } from '../src/ads/ConsentProvider';
+import { navigateFromSearch } from '../src/ads/interstitial';
 
 export default function Search() {
   const { adsReady } = useAdConsent();
@@ -73,8 +74,8 @@ export default function Search() {
       {state === 'success' && (
         <>
           <Text style={styles.result}>Match found</Text>
-          <AppCard app={app} />
-          <Pressable style={styles.open} onPress={() => router.push(`/app-details/${app.id}`)}>
+          <AppCard app={app} onOpen={() => navigateFromSearch(() => router.push(`/app-details/${app.id}`))} />
+          <Pressable style={styles.open} onPress={() => navigateFromSearch(() => router.push(`/app-details/${app.id}`))}>
             <Text style={styles.openText}>View app details</Text>
           </Pressable>
         </>

@@ -3,11 +3,12 @@ import { router } from "expo-router";
 import { useState, useEffect } from "react";
 import Screen from "../src/components/Screen";
 import { colors } from "../src/constants/theme";
-import { getRecentApps, getApps } from "../src/services/api";
+import { getRecentApps } from "../src/services/api";
 import { Loading, Message } from "../src/components/StateView";
 import { BannerAd, BannerAdSize } from "react-native-google-mobile-ads";
 import { bannerAdUnitId } from "../src/ads/config";
 import { useAdConsent } from "../src/ads/ConsentProvider";
+import { navigateFromRecentApp } from "../src/ads/interstitial";
 
 export default function Home() {
   const { adsReady } = useAdConsent();
@@ -37,6 +38,10 @@ export default function Home() {
     if (searchQuery.trim()) {
       router.push(`/search?code=${searchQuery.trim()}`);
     }
+  };
+
+  const openRecentApp = (app) => {
+    navigateFromRecentApp(() => router.push(`/app-details/${app.id}`));
   };
 
   const featuredApp = apps && apps.length > 0 ? apps[0] : null;
@@ -123,7 +128,7 @@ export default function Home() {
           {featuredApp && (
             <Pressable
               style={styles.featuredCard}
-              onPress={() => router.push(`/app-details/${featuredApp.id}`)}
+              onPress={() => openRecentApp(featuredApp)}
             >
               {featuredApp.poster_url ? (
                 <Image source={{ uri: featuredApp.poster_url }} style={styles.featuredPoster} />
@@ -148,7 +153,7 @@ export default function Home() {
                 <Pressable
                   key={app.id}
                   style={styles.recentItem}
-                  onPress={() => router.push(`/app-details/${app.id}`)}
+                  onPress={() => openRecentApp(app)}
                 >
                   <View style={styles.recentContent}>
                     <Text style={styles.recentTitle}>{app.name}</Text>

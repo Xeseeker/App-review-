@@ -1,9 +1,11 @@
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { startInterstitialAds } from "../src/ads/interstitial";
+import { BackHandler } from "react-native";
+import { useEffect, useState } from "react";
+import { setInterstitialAdsEnabled, startInterstitialAds } from "../src/ads/interstitial";
 import { ConsentProvider, useAdConsent } from "../src/ads/ConsentProvider";
-import { useEffect } from "react";
+import ExitConfirmationModal from "../src/components/ExitConfirmationModal";
 
 export default function Layout() {
   return <ConsentProvider><AppNavigation /></ConsentProvider>;
@@ -11,13 +13,30 @@ export default function Layout() {
 
 function AppNavigation() {
   const { adsReady } = useAdConsent();
+  const [exitPromptVisible, setExitPromptVisible] = useState(false);
+
   useEffect(() => {
+    setInterstitialAdsEnabled(adsReady);
     if (adsReady) startInterstitialAds().catch((error) => console.warn("AdMob interstitial setup failed:", error));
   }, [adsReady]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (router.canGoBack()) return false;
+      setExitPromptVisible(true);
+      return true;
+    });
+    return () => subscription.remove();
+  }, []);
 
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
+      <ExitConfirmationModal
+        visible={exitPromptVisible}
+        onCancel={() => setExitPromptVisible(false)}
+        onExit={() => BackHandler.exitApp()}
+      />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: "#f8fafc" },
